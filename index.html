@@ -580,5 +580,50 @@ const qrDoctorId=new URLSearchParams(location.search).get('doctor');
 if(qrDoctorId) openBooking(qrDoctorId);
 else show('home');
 </script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCVilnz4jQ3lkTQiyidfNSmdsfOLE5pQW4",
+  authDomain: "doctorus-9bc3d.firebaseapp.com",
+  projectId: "doctorus-9bc3d",
+  storageBucket: "doctorus-9bc3d.firebasestorage.app",
+  messagingSenderId: "661476043547",
+  appId: "1:661476043547:web:549534e61e297f856a41be",
+  measurementId: "G-DSE8VG4Q9J"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+console.log("Firebase connected");
+function localSnapshot(){
+  const obj = {};
+  Object.keys(localStorage).sort().forEach(k => obj[k] = localStorage.getItem(k));
+  return JSON.stringify(obj);
+}
+const syncRef = db.collection("doctorus").doc("data");
+let applyingRemote = false;
+const originalSetItem = localStorage.setItem.bind(localStorage);
+const originalRemoveItem = localStorage.removeItem.bind(localStorage);
+const originalClear = localStorage.clear.bind(localStorage);
+function pushToFirebase(){
+  if(applyingRemote) return;
+  syncRef.set({ data: localSnapshot(), updatedAt: Date.now() })
+    .catch(err => console.error("Firebase save error", err));
+}
+localStorage.setItem = function(k, v){ originalSetItem(k, v); pushToFirebase(); };
+localStorage.removeItem = function(k){ originalRemoveItem(k); pushToFirebase(); };
+localStorage.clear = function(){ originalClear(); pushToFirebase(); };
+syncRef.onSnapshot(function(doc){
+  if(!doc.exists){ pushToFirebase(); return; }
+  const remote = doc.data().data;
+  if(remote && remote !== localSnapshot()){
+    applyingRemote = true;
+    originalClear();
+    const obj = JSON.parse(remote);
+    Object.keys(obj).forEach(k => originalSetItem(k, obj[k]));
+    location.reload();
+  }
+}, function(err){ console.error("Firebase load error", err); });
+</script>
 </body>
 </html>
