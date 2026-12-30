@@ -1,0 +1,584 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DOCTORUS - Book Your Doctor</title>
+<style>
+  *{box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+  body{margin:0;background:linear-gradient(180deg,#e8f1ff,#f7faff);min-height:100vh}
+  .wrap{max-width:480px;margin:0 auto;padding:0 16px 24px}
+  .hero{background:linear-gradient(135deg,#0b5ed7,#00b4db);color:#fff;
+    margin:0 -16px 18px;padding:34px 20px 28px;text-align:center;
+    border-radius:0 0 28px 28px;box-shadow:0 10px 24px rgba(11,94,215,.25)}
+  .hero h1{margin:0;font-size:38px;letter-spacing:2px}
+  .hero p{margin:8px 0 0;opacity:.92}
+  .card{background:#fff;border-radius:20px;padding:22px;margin-bottom:16px;
+    box-shadow:0 8px 24px rgba(15,45,90,.08)}
+  h2{color:#0b3d91;margin-top:0}
+  h3{color:#0b3d91}
+  label{font-weight:600;display:block;margin-top:12px;color:#234}
+  input,select{width:100%;padding:13px;margin:6px 0 12px;border:1.5px solid #d7e3f5;
+    border-radius:12px;font-size:16px;background:#fbfdff}
+  input:focus,select:focus{outline:none;border-color:#0b5ed7}
+  button{width:100%;padding:14px;margin:6px 0;border:0;border-radius:12px;
+    background:linear-gradient(135deg,#0b5ed7,#0a7bd6);color:#fff;
+    font-size:16px;font-weight:600;cursor:pointer}
+  .big{padding:26px;font-size:22px;border-radius:18px}
+  .green{background:linear-gradient(135deg,#12805c,#19a974)}
+  .red{background:linear-gradient(135deg,#c92a3a,#e5484d)}
+  .grey{background:#eef2f8;color:#345}
+  .orange{background:linear-gradient(135deg,#e8590c,#fd7e14)}
+  .hidden{display:none}
+  .row{border:1px solid #e6eef9;border-radius:16px;padding:16px;margin:10px 0;background:#fbfdff}
+  .badge{display:inline-block;padding:5px 12px;border-radius:20px;color:#fff;font-weight:700;font-size:13px}
+  .badge-open{background:#12805c}.badge-closed{background:#c92a3a}
+  .token{font-size:44px;font-weight:800;text-align:center;color:#0b5ed7}
+  .qr{text-align:center}.qr img{width:220px;height:220px}
+  .docname{font-size:20px;font-weight:800;color:#0b3d91}
+  .stats{display:flex;gap:8px;flex-wrap:wrap}
+  .stat{flex:1;min-width:70px;background:#eef5ff;border-radius:14px;padding:12px;text-align:center}
+  .stat b{font-size:20px;color:#0b5ed7;display:block}
+  .topbar{display:flex;align-items:center;gap:10px}
+  .hamburger{width:auto;background:none;color:#0b5ed7;font-size:30px;padding:0 4px;margin:0}
+  .menu{border:1px solid #e6eef9;border-radius:16px;padding:8px;margin:10px 0;background:#fbfdff}
+  .menu button{background:#eef5ff;color:#0b3d91;text-align:left}
+  .btnrow{display:flex;gap:8px}.btnrow button{flex:1}
+  .periodrow{display:flex;gap:6px}.periodrow button{flex:1;padding:10px 4px;font-size:14px}
+  .photo{width:92px;height:92px;border-radius:50%;object-fit:cover;
+    border:3px solid #d7e9ff;background:#eef5ff}
+  .days label{display:inline-block;margin:4px 8px 4px 0;font-weight:normal}
+  .days input{width:auto}
+  .progress{background:#e3e3e3;border-radius:20px;height:14px;overflow:hidden}
+  .progress div{background:linear-gradient(90deg,#12805c,#19a974);height:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>DOCTORUS</h1>
+    <p>Book your doctor appointment in seconds</p>
+  </div>
+
+  <div id="home" class="card">
+    <h2 style="text-align:center">Who are you?</h2>
+    <button class="big" onclick="doctorHome()">Doctor</button>
+    <button class="big green" onclick="patientHome()">Patient</button>
+  </div>
+
+  <div id="doctorHome" class="card hidden">
+    <h2>Doctor</h2>
+    <button onclick="show('register')">New Doctor? Register</button>
+    <button onclick="show('login')">Already Registered? Login</button>
+    <button class="grey" onclick="show('home')">Back</button>
+  </div>
+
+  <div id="patientHome" class="card hidden">
+    <h2>Find a Doctor Near You</h2>
+    <label>Select Your City</label>
+    <select id="citySelect" onchange="renderPatientDoctors()"></select>
+    <div id="patientDoctors"></div>
+    <h3>Already Booked?</h3>
+    <input id="checkPhone" placeholder="Enter your phone number">
+    <button onclick="checkToken()">Check My Token</button>
+    <button class="red" onclick="cancelBooking()">Cancel My Booking</button>
+    <div id="checkMsg"></div>
+    <button class="grey" onclick="show('home')">Back</button>
+  </div>
+
+  <div id="register" class="card hidden">
+    <h2>Doctor Register</h2>
+    <label>Personal Details</label>
+    <input id="rName" placeholder="Full name">
+    <input id="rPhone" placeholder="Phone number">
+    <input id="rEmail" type="email" placeholder="Email">
+    <input id="rPass" type="password" placeholder="Create password">
+    <label>Profile Photo</label>
+    <input id="rPhoto" type="file" accept="image/*">
+    <label>Professional Details</label>
+    <input id="rRegNo" placeholder="Medical Registration Number">
+    <input id="rSpec" placeholder="Specialization e.g. General">
+    <input id="rQual" placeholder="Qualification e.g. MBBS, BDS, MD">
+    <input id="rExp" type="number" placeholder="Experience in years">
+    <label>Clinic Details</label>
+    <input id="rClinic" placeholder="Clinic name">
+    <input id="rCity" placeholder="City e.g. Mumbai">
+    <input id="rArea" placeholder="Area e.g. Andheri West">
+    <input id="rAddress" placeholder="Full clinic address">
+    <input id="rFee" type="number" placeholder="Consultation fee">
+    <label>Working Days</label>
+    <div class="days" id="rDays"></div>
+    <button onclick="registerDoctor()">Register</button>
+    <button class="grey" onclick="show('doctorHome')">Back</button>
+    <p id="rMsg"></p>
+  </div>
+
+  <div id="login" class="card hidden">
+    <h2>Doctor Login</h2>
+    <input id="lId" placeholder="Doctor ID e.g. DOC101">
+    <input id="lPass" type="password" placeholder="Password">
+    <button onclick="loginDoctor()">Login</button>
+    <button class="grey" onclick="show('doctorHome')">Back</button>
+    <p id="lMsg"></p>
+  </div>
+
+  <div id="dashboard" class="card hidden">
+    <div class="topbar">
+      <button class="hamburger" onclick="toggleMenu()">☰</button>
+      <h2 style="margin:0">Doctor Dashboard</h2>
+    </div>
+    <div id="doctorMenu" class="menu hidden">
+      <div id="menuProfile" style="text-align:center;padding:10px"></div>
+      <button onclick="doctorSection('main')">Dashboard</button>
+      <button onclick="doctorSection('profile')">My Profile</button>
+      <button onclick="doctorSection('edit')">Edit Profile</button>
+      <button onclick="doctorSection('appointments')">My Appointments</button>
+      <button onclick="doctorSection('schedule')">My Schedule</button>
+      <button onclick="doctorSection('stats')">Stats</button>
+      <button onclick="doctorSection('qr')">My QR Code</button>
+      <button onclick="doctorSection('settings')">Settings</button>
+      <button onclick="logout()">Logout</button>
+    </div>
+
+    <div id="secMain">
+      <div id="dashInfo"></div>
+      <h3>Today's Report</h3>
+      <div class="stats" id="statsBox"></div>
+      <h3>Patient Queue</h3>
+      <div id="queueList"></div>
+    </div>
+
+    <div id="secProfile" class="hidden">
+      <h3>My Profile</h3>
+      <div id="profileBox"></div>
+    </div>
+
+    <div id="secEdit" class="hidden">
+      <h3>Edit Profile</h3>
+      <label>Profile Photo</label>
+      <input id="ePhoto" type="file" accept="image/*">
+      <input id="eName" placeholder="Full name">
+      <input id="eSpec" placeholder="Specialization">
+      <input id="eQual" placeholder="Qualification">
+      <input id="eExp" type="number" placeholder="Experience in years">
+      <input id="eClinic" placeholder="Clinic name">
+      <input id="eCity" placeholder="City">
+      <input id="eArea" placeholder="Area">
+      <input id="eAddress" placeholder="Full clinic address">
+      <input id="eFee" type="number" placeholder="Consultation fee">
+      <label>Working Days</label>
+      <div class="days" id="eDays"></div>
+      <p>Phone, Email and Medical Registration Number cannot be changed here.</p>
+      <button class="green" onclick="saveProfile()">Save Changes</button>
+      <p id="eMsg"></p>
+    </div>
+
+    <div id="secAppointments" class="hidden">
+      <h3>My Appointments</h3>
+      <div id="appointmentsList"></div>
+    </div>
+
+    <div id="secSchedule" class="hidden">
+      <h3>My Schedule</h3>
+      <div id="scheduleInfo"></div>
+      <label>Shift Start</label>
+      <input id="startTime" type="time" value="14:00">
+      <label>Shift End</label>
+      <input id="endTime" type="time" value="18:00">
+      <label>Minutes Per Patient</label>
+      <select id="slotMinutes">
+        <option>10</option><option selected>15</option>
+        <option>20</option><option>30</option>
+      </select>
+      <button class="green" onclick="openShift()">Open Shift</button>
+      <button class="red" onclick="closeShift()">Close Shift</button>
+    </div>
+
+    <div id="secStats" class="hidden">
+      <h3>Patient Stats</h3>
+      <div class="periodrow">
+        <button onclick="renderStats('daily')">Daily</button>
+        <button onclick="renderStats('monthly')">Monthly</button>
+        <button onclick="renderStats('yearly')">Yearly</button>
+        <button onclick="renderStats('lifetime')">Lifetime</button>
+      </div>
+      <div id="statsDetail"></div>
+    </div>
+
+    <div id="secQr" class="hidden">
+      <div class="qr">
+        <h3>My Clinic QR Code</h3>
+        <img id="qrImg" alt="QR Code">
+        <p>Print this QR code and paste it outside your clinic.<br>
+        Patients can scan it to book an appointment directly.</p>
+        <p id="qrLink" style="word-break:break-all"></p>
+        <button onclick="window.print()">Print QR Code</button>
+      </div>
+    </div>
+
+    <div id="secSettings" class="hidden">
+      <h3>Settings</h3>
+      <label>Change Password</label>
+      <input id="oldPass" type="password" placeholder="Current password">
+      <input id="newPass" type="password" placeholder="New password">
+      <button onclick="changePassword()">Change Password</button>
+      <p id="sMsg"></p>
+    </div>
+  </div>
+
+  <div id="booking" class="card hidden">
+    <h2>Book Appointment</h2>
+    <div id="bookingDoctor"></div>
+    <input id="pName" placeholder="Your name">
+    <input id="pAge" type="number" placeholder="Your age">
+    <select id="pGender">
+      <option value="">Select Gender</option>
+      <option>Male</option><option>Female</option><option>Other</option>
+    </select>
+    <input id="pPhone" placeholder="Your phone number">
+    <button class="green big" onclick="bookPatient()">Confirm Booking</button>
+    <button class="grey" onclick="patientHome()">Back</button>
+    <div id="bMsg"></div>
+  </div>
+</div>
+
+<script>
+let doctors = JSON.parse(localStorage.getItem('doctorus_doctors') || '[]');
+let currentDoctorId = localStorage.getItem('doctorus_logged_in') || null;
+let bookingDoctorId = null;
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+function save(){ localStorage.setItem('doctorus_doctors', JSON.stringify(doctors)); }
+function show(id){
+  ['home','doctorHome','patientHome','register','login','dashboard','booking']
+    .forEach(x => document.getElementById(x).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+function getDoctor(id){ return doctors.find(d => d.id === id); }
+function toMinutes(t){ const [h,m]=t.split(':').map(Number); return h*60+m; }
+function formatTime(total){
+  let h=Math.floor(total/60), m=total%60;
+  const ampm=h>=12?'PM':'AM'; h=h%12||12;
+  return h+':'+String(m).padStart(2,'0')+' '+ampm;
+}
+function todayText(){ return new Date().toISOString().slice(0,10); }
+function dayCheckboxes(containerId, selected){
+  document.getElementById(containerId).innerHTML=DAYS.map(day=>
+    '<label><input type="checkbox" value="'+day+'"'+
+    (selected.includes(day)?' checked':'')+'> '+day+'</label>').join('');
+}
+function selectedDays(containerId){
+  return [...document.querySelectorAll('#'+containerId+' input:checked')]
+    .map(x=>x.value);
+}
+function readPhoto(input, callback){
+  if(!input.files || !input.files[0]){ callback(''); return; }
+  const reader=new FileReader();
+  reader.onload=()=>callback(reader.result);
+  reader.readAsDataURL(input.files[0]);
+}
+function profilePercent(d){
+  const fields=[d.name,d.phone,d.email,d.photo,d.regNo,d.specialization,
+    d.qualification,d.experience,d.clinic,d.city,d.area,d.address,d.fee,
+    d.days && d.days.length ? 'yes' : ''];
+  const filled=fields.filter(x=>x!==''&&x!==0&&x!==undefined).length;
+  return Math.round(filled/fields.length*100);
+}
+function doctorCard(d, showBookButton){
+  let html='<div class="row">';
+  if(d.photo) html+='<div style="text-align:center"><img class="photo" src="'+d.photo+'"></div>';
+  html+='<div class="docname">'+d.name+'</div>'+
+    '<span class="badge '+(d.shiftOpen?'badge-open':'badge-closed')+'">'+
+    (d.shiftOpen?'Available Now':'Shift Closed')+'</span><br><br>'+
+    d.qualification+' | '+d.specialization+' | '+d.experience+' years experience<br>'+
+    '<b>'+d.clinic+'</b><br>'+d.area+', '+d.city+'<br>'+d.address+
+    '<br>Working Days: '+(d.days||[]).join(', ')+
+    '<br>Fee: Rs.'+d.fee;
+  if(d.shiftOpen)
+    html+='<br>Timing: '+formatTime(toMinutes(d.startTime))+' to '+
+      formatTime(toMinutes(d.endTime))+
+      ' | Slots left: '+(d.maxPatients-d.bookedCount);
+  if(showBookButton && d.shiftOpen)
+    html+='<button class="green" onclick="openBooking(\''+d.id+
+      '\')">Book Appointment</button>';
+  return html+'</div>';
+}
+function doctorHome(){
+  if(currentDoctorId && getDoctor(currentDoctorId)){
+    renderDashboard(); show('dashboard');
+  } else show('doctorHome');
+}
+function patientHome(){
+  const cities=[...new Set(doctors.map(d=>d.city))];
+  citySelect.innerHTML = cities.length===0
+    ? '<option value="">No doctors yet</option>'
+    : cities.map(c=>'<option value="'+c+'">'+c+'</option>').join('');
+  renderPatientDoctors();
+  show('patientHome');
+}
+function renderPatientDoctors(){
+  let list=doctors.filter(d=>d.city===citySelect.value);
+  list.sort((a,b)=>(b.shiftOpen-a.shiftOpen));
+  patientDoctors.innerHTML = list.length===0
+    ? '<p>No doctors available in this city yet.</p>'
+    : list.map(d=>doctorCard(d,true)).join('');
+}
+function findBooking(phone){
+  for(const d of doctors){
+    const index=d.queue.findIndex(p=>p.phone===phone);
+    if(index!==-1) return {doctor:d, patient:d.queue[index], ahead:index};
+  }
+  return null;
+}
+function checkToken(){
+  const found=findBooking(checkPhone.value.trim());
+  checkMsg.innerHTML = !found
+    ? '<div class="row">No booking found for this phone number.</div>'
+    : '<div class="row"><b>'+found.patient.name+'</b><br>Doctor: '+
+      found.doctor.name+'<br>'+found.doctor.clinic+
+      '<div class="token">Token '+found.patient.token+'</div>'+
+      'Appointment Time: <b>'+found.patient.time+'</b><br>'+
+      'Patients ahead of you: '+found.ahead+'</div>';
+}
+function cancelBooking(){
+  const phone=checkPhone.value.trim();
+  for(const d of doctors){
+    const index=d.queue.findIndex(p=>p.phone===phone);
+    if(index!==-1){
+      const p=d.queue.splice(index,1)[0];
+      p.status='CANCELLED'; d.history.push(p); save();
+      checkMsg.innerHTML='<div class="row">Booking cancelled for Token '+
+        p.token+' ('+p.name+').</div>';
+      return;
+    }
+  }
+  checkMsg.innerHTML='<div class="row">No booking found for this phone number.</div>';
+}
+function registerDoctor(){
+  if(!rName.value.trim()||!rPhone.value.trim()||!rEmail.value.trim()||
+     !rPass.value||!rRegNo.value.trim()||!rSpec.value.trim()||
+     !rQual.value.trim()||!rExp.value||!rClinic.value.trim()||
+     !rCity.value.trim()||!rArea.value.trim()||!rAddress.value.trim()||!rFee.value){
+    rMsg.innerText='Please fill all fields.'; return;
+  }
+  readPhoto(rPhoto, function(photo){
+    const id='DOC'+(101+doctors.length);
+    doctors.push({id,name:rName.value.trim(),phone:rPhone.value.trim(),
+      email:rEmail.value.trim(),password:rPass.value,photo:photo,
+      regNo:rRegNo.value.trim(),specialization:rSpec.value.trim(),
+      qualification:rQual.value.trim(),experience:Number(rExp.value),
+      clinic:rClinic.value.trim(),city:rCity.value.trim(),area:rArea.value.trim(),
+      address:rAddress.value.trim(),fee:Number(rFee.value),
+      days:selectedDays('rDays'),shiftOpen:false,
+      startTime:'14:00',endTime:'18:00',slotMinutes:15,
+      maxPatients:0,bookedCount:0,tokenCounter:1,queue:[],history:[]});
+    save();
+    currentDoctorId=id;
+    localStorage.setItem('doctorus_logged_in', id);
+    renderDashboard(); show('dashboard');
+    alert('Registration successful! Your Doctor ID: '+id);
+  });
+}
+function loginDoctor(){
+  const d=getDoctor(lId.value.trim());
+  if(!d||d.password!==lPass.value){
+    lMsg.innerText='Invalid Doctor ID or password.'; return;
+  }
+  currentDoctorId=d.id;
+  localStorage.setItem('doctorus_logged_in', d.id);
+  renderDashboard(); show('dashboard');
+}
+function toggleMenu(){ doctorMenu.classList.toggle('hidden'); }
+function doctorSection(name){
+  ['secMain','secProfile','secEdit','secAppointments','secSchedule',
+   'secStats','secQr','secSettings']
+    .forEach(x=>document.getElementById(x).classList.add('hidden'));
+  const map={main:'secMain',profile:'secProfile',edit:'secEdit',
+    appointments:'secAppointments',schedule:'secSchedule',
+    stats:'secStats',qr:'secQr',settings:'secSettings'};
+  document.getElementById(map[name]).classList.remove('hidden');
+  doctorMenu.classList.add('hidden');
+  if(name==='stats') renderStats('daily');
+  if(name==='edit') fillEditForm();
+  renderDashboard();
+}
+function fillEditForm(){
+  const d=getDoctor(currentDoctorId);
+  eName.value=d.name; eSpec.value=d.specialization;
+  eQual.value=d.qualification; eExp.value=d.experience;
+  eClinic.value=d.clinic; eCity.value=d.city; eArea.value=d.area;
+  eAddress.value=d.address; eFee.value=d.fee;
+  dayCheckboxes('eDays', d.days||[]);
+}
+function saveProfile(){
+  const d=getDoctor(currentDoctorId);
+  readPhoto(ePhoto, function(photo){
+    if(photo) d.photo=photo;
+    d.name=eName.value.trim(); d.specialization=eSpec.value.trim();
+    d.qualification=eQual.value.trim(); d.experience=Number(eExp.value);
+    d.clinic=eClinic.value.trim(); d.city=eCity.value.trim();
+    d.area=eArea.value.trim(); d.address=eAddress.value.trim();
+    d.fee=Number(eFee.value); d.days=selectedDays('eDays');
+    save(); renderDashboard();
+    eMsg.innerText='Profile updated successfully.';
+  });
+}
+function changePassword(){
+  const d=getDoctor(currentDoctorId);
+  if(oldPass.value!==d.password){
+    sMsg.innerText='Current password is wrong.'; return;
+  }
+  if(!newPass.value){ sMsg.innerText='Enter new password.'; return; }
+  d.password=newPass.value; save();
+  sMsg.innerText='Password changed successfully.';
+}
+function renderStats(period){
+  const d=getDoctor(currentDoctorId);
+  const all=[...d.queue, ...d.history];
+  const today=todayText();
+  let list=all;
+  if(period==='daily') list=all.filter(p=>p.date===today);
+  if(period==='monthly') list=all.filter(p=>p.date && p.date.slice(0,7)===today.slice(0,7));
+  if(period==='yearly') list=all.filter(p=>p.date && p.date.slice(0,4)===today.slice(0,4));
+  const male=list.filter(p=>p.gender==='Male').length;
+  const female=list.filter(p=>p.gender==='Female').length;
+  const other=list.length-male-female;
+  const groups=[[0,12],[13,25],[26,40],[41,60],[61,200]];
+  const labels=['0-12 years','13-25 years','26-40 years','41-60 years','60+ years'];
+  let ageHtml='';
+  groups.forEach((g,i)=>{
+    const count=list.filter(p=>Number(p.age)>=g[0]&&Number(p.age)<=g[1]).length;
+    ageHtml+='<div class="row">'+labels[i]+': <b>'+count+' patients</b></div>';
+  });
+  statsDetail.innerHTML=
+    '<div class="stats">'+
+    '<div class="stat"><b>'+list.length+'</b>Total Patients</div>'+
+    '<div class="stat"><b>'+male+'</b>Male</div>'+
+    '<div class="stat"><b>'+female+'</b>Female</div>'+
+    '<div class="stat"><b>'+other+'</b>Other</div></div>'+
+    '<h4>Age Wise Patients</h4>'+ageHtml;
+}
+function renderDashboard(){
+  const d=getDoctor(currentDoctorId);
+  if(!d) return;
+  menuProfile.innerHTML=
+    (d.photo?'<img class="photo" src="'+d.photo+'">':'')+
+    '<div class="docname">'+d.name+'</div>'+d.specialization;
+  dashInfo.innerHTML=doctorCard(d,false);
+  const percent=profilePercent(d);
+  profileBox.innerHTML=doctorCard(d,false)+
+    '<div class="row">Doctor ID: '+d.id+
+    '<br>Phone: '+d.phone+'<br>Email: '+d.email+
+    '<br>Medical Registration Number: '+d.regNo+
+    '<br><br>Profile '+percent+'% complete'+
+    '<div class="progress"><div style="width:'+percent+'%"></div></div></div>';
+  scheduleInfo.innerHTML='<div class="row">Working Days: '+
+    (d.days||[]).join(', ')+'<br>Shift: '+
+    (d.shiftOpen?formatTime(toMinutes(d.startTime))+' to '+
+      formatTime(toMinutes(d.endTime)):'Closed')+'</div>';
+  const completed=d.history.filter(p=>p.status==='DONE'&&p.date===todayText()).length;
+  const bookedToday=[...d.queue,...d.history]
+    .filter(p=>p.date===todayText()).length;
+  statsBox.innerHTML=
+    '<div class="stat"><b>'+bookedToday+'</b>Booked</div>'+
+    '<div class="stat"><b>'+completed+'</b>Completed</div>'+
+    '<div class="stat"><b>'+d.queue.length+'</b>Waiting</div>'+
+    '<div class="stat"><b>Rs.'+(completed*d.fee)+'</b>Earnings</div>';
+  const link=location.origin+location.pathname+'?doctor='+d.id;
+  qrImg.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='
+    +encodeURIComponent(link);
+  qrLink.innerText=link;
+  queueList.innerHTML=d.queue.length===0?'<p>No patients in queue.</p>'
+    :d.queue.map(p=>'<div class="row"><b>Token '+p.token+' - '+p.name+'</b>'+
+      '<br>'+p.gender+' | Age '+p.age+'<br>'+p.phone+
+      ' | Time: '+p.time+
+      '<div class="btnrow">'+
+      '<button class="green" onclick="donePatient('+p.token+')">Done</button>'+
+      '<button class="orange" onclick="skipPatient('+p.token+')">Skip</button>'+
+      '</div></div>').join('');
+  const appointments=[...d.queue,...d.history];
+  appointmentsList.innerHTML=appointments.length===0
+    ?'<p>No appointments yet.</p>'
+    :appointments.map(p=>'<div class="row"><b>Token '+p.token+' - '+p.name+
+      '</b><br>'+p.gender+' | Age '+p.age+' | '+p.phone+
+      '<br>Date: '+p.date+' | Time: '+p.time+
+      ' | Status: '+p.status+'</div>').join('');
+}
+function openShift(){
+  const d=getDoctor(currentDoctorId);
+  const start=toMinutes(startTime.value), end=toMinutes(endTime.value);
+  if(end<=start){ alert('End time must be greater than start time.'); return; }
+  d.startTime=startTime.value; d.endTime=endTime.value;
+  d.slotMinutes=Number(slotMinutes.value);
+  d.maxPatients=Math.floor((end-start)/d.slotMinutes);
+  d.bookedCount=0; d.tokenCounter=1; d.queue=[];
+  d.shiftOpen=true;
+  save(); renderDashboard();
+  alert('Shift opened. Total slots created: '+d.maxPatients);
+}
+function closeShift(){
+  const d=getDoctor(currentDoctorId);
+  d.shiftOpen=false; save(); renderDashboard();
+}
+function donePatient(token){
+  const d=getDoctor(currentDoctorId);
+  const index=d.queue.findIndex(p=>p.token===token);
+  if(index===-1) return;
+  const p=d.queue.splice(index,1)[0];
+  p.status='DONE'; d.history.push(p);
+  save(); renderDashboard();
+  alert('Token '+p.token+' ('+p.name+') completed.');
+}
+function skipPatient(token){
+  const d=getDoctor(currentDoctorId);
+  const index=d.queue.findIndex(p=>p.token===token);
+  if(index===-1) return;
+  const p=d.queue.splice(index,1)[0];
+  d.queue.push(p);
+  save(); renderDashboard();
+  alert('Token '+p.token+' ('+p.name+') moved to the end of the queue.');
+}
+function logout(){
+  currentDoctorId=null;
+  localStorage.removeItem('doctorus_logged_in');
+  show('home');
+}
+function openBooking(id){
+  bookingDoctorId=id;
+  const d=getDoctor(id);
+  bookingDoctor.innerHTML = d ? doctorCard(d,false)
+    : '<p>Doctor shift is closed right now. Please try later.</p>';
+  bMsg.innerHTML='';
+  show('booking');
+}
+function bookPatient(){
+  const d=getDoctor(bookingDoctorId);
+  if(!d||!d.shiftOpen){
+    bMsg.innerText='Doctor shift is closed right now.'; return;
+  }
+  if(d.bookedCount>=d.maxPatients){
+    bMsg.innerText='Sorry, all slots are full.'; return;
+  }
+  if(!pName.value.trim()||!pAge.value||!pGender.value||!pPhone.value.trim()){
+    bMsg.innerText='Please fill name, age, gender and phone number.'; return;
+  }
+  const token=d.tokenCounter++;
+  const time=formatTime(toMinutes(d.startTime)+(token-1)*d.slotMinutes);
+  const p={name:pName.value.trim(),age:pAge.value,gender:pGender.value,
+    phone:pPhone.value.trim(),token:token,time:time,
+    date:todayText(),status:'WAITING'};
+  d.bookedCount++; d.queue.push(p); save();
+  bMsg.innerHTML='<div class="row">Booking successful!<br>Doctor: '+d.name+
+    '<br>'+d.clinic+', '+d.area+', '+d.city+'<br>Patient: '+p.name+
+    '<div class="token">Token '+token+'</div>'+
+    'Your Appointment Time: <b>'+time+'</b><br>'+
+    'Patients ahead of you: '+(d.queue.length-1)+'</div>';
+}
+dayCheckboxes('rDays',['Mon','Tue','Wed','Thu','Fri','Sat']);
+const qrDoctorId=new URLSearchParams(location.search).get('doctor');
+if(qrDoctorId) openBooking(qrDoctorId);
+else show('home');
+</script>
+</body>
+</html>
