@@ -597,7 +597,7 @@ const db = firebase.firestore();
 console.log("Firebase connected");
 function localSnapshot(){
   const obj = {};
-  Object.keys(localStorage).sort().forEach(k => obj[k] = localStorage.getItem(k));
+  Object.keys(localStorage).filter(k=>k==='doctorus_doctors').sort().forEach(k => obj[k] = localStorage.getItem(k));
   return JSON.stringify(obj);
 }
 const syncRef = db.collection("doctorus").doc("data");
@@ -606,7 +606,7 @@ const originalSetItem = localStorage.setItem.bind(localStorage);
 const originalRemoveItem = localStorage.removeItem.bind(localStorage);
 const originalClear = localStorage.clear.bind(localStorage);
 function pushToFirebase(){
-  if(applyingRemote) return;
+  if(applyingRemote) return; const _d=localStorage.getItem('doctorus_doctors'); if(!_d||_d==='[]') return;
   syncRef.set({ data: localSnapshot(), updatedAt: Date.now() })
     .catch(err => console.error("Firebase save error", err));
 }
@@ -618,7 +618,6 @@ syncRef.onSnapshot(function(doc){
   const remote = doc.data().data;
   if(remote && remote !== localSnapshot()){
     applyingRemote = true;
-    originalClear();
     const obj = JSON.parse(remote);
     Object.keys(obj).forEach(k => originalSetItem(k, obj[k]));
     console.log("sync updated");
