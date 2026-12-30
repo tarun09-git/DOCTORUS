@@ -621,9 +621,10 @@ syncRef.onSnapshot(function(doc){
     originalClear();
     const obj = JSON.parse(remote);
     Object.keys(obj).forEach(k => originalSetItem(k, obj[k]));
-    location.reload();
+    console.log("sync updated");
   }
 }, function(err){ console.error("Firebase load error", err); });
+
 </script>
 </body>
 </html>
